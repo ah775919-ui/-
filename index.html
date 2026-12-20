@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تذكرتي سبورت — حجز تذاكر المباريات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --header-bg: #0b1120;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --banner-bg: #047857;
+      --banner-text: #ecfdf5;
+      --border: #283548;
+      --radius: 14px;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .promo-banner {
+      background: var(--banner-bg);
+      color: var(--banner-text);
+      padding: 9px 16px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sync-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-left: 6px;
+      background: var(--accent);
+    }
+
+    .sync-dot.online {
+      background: var(--primary);
+    }
+
+    header {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 68px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #ffffff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-warning {
+      background: var(--accent);
+      color: #111827;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .hero {
+      padding: 34px 0 22px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 3.6vw, 2.45rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 20px;
+      font-size: 1rem;
+    }
+
+    .controls-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .input,
+    .select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      outline: none;
+    }
+
+    .input:focus,
+    .select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .match-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .league-tag {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-open {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    .status-closed {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .teams-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 12px 8px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .team-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .vs-badge {
+      background: var(--surface-2);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .match-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .tiers-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tier-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .tier-chip strong {
+      color: var(--primary);
+    }
+
+    .admin-section {
+      display: none;
+      padding: 28px 0 56px;
+    }
+
+    .admin-section.active {
+      display: block;
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .panel h3 {
+      margin-bottom: 14px;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .color-row input[type="color"] {
+      width: 34px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .color-hex {
+      font-size: 0.82rem;
+      color: var(--muted);
+      direction: ltr;
+      font-family: monospace;
+    }
+
+    .dynamic-tiers-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .dynamic-tiers-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tier-builder-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--bg);
+    }
+
+    .link-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .presets-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .notice-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .ticket-card {
+      background: var(--bg);
+      border: 2px dashed var(--primary);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 10px;
+    }
+
+    .ticket-code {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      display: inline-block;
+      margin: 8px 0;
+      letter-spacing: 0.5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--primary);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      z-index: 80;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.22s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding: 18px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 720px) {
+      .controls-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .tier-builder-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableTicket,
+      #printableTicket * {
+        visibility: visible;
+      }
+      #printableTicket {
+        position: fixed;
+        inset: 0;
+        margin: 20px;
+        background: #ffffff;
+        color: #111827;
+        border: 2px solid #111827;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo-banner" id="promoBanner"></div>
+
+  <div class="sync-bar">
+    <div>
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncStatusText">الوضع المحلي الاحتياطي (أدخل بيانات Firebase السحابية لمزامنة كل المتصفحات)</span>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" style="padding: 3px 9px; font-size: 0.76rem;" onclick="switchView('admin'); switchAdminTab('linksTab');">إعداد السحابة والروابط</button>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="#store" class="brand" id="brandLink" onclick="switchView('store'); return false;">
+        <span class="brand-badge">⚽</span>
+        <span id="brandNameText">تذكرتي سبورت</span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn btn-outline btn-sm" id="navStoreBtn" onclick="switchView('store')">المباريات</button>
+        <button class="btn btn-outline btn-sm" id="navTicketsBtn" onclick="openMyTicketsModal()">تذاكري</button>
+        <button class="btn btn-warning btn-sm" id="navAdminBtn" onclick="switchView('admin')">لوحة المشرف</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="storeView" class="container">
+    <section class="hero">
+      <h1 id="heroTitleText">احجز تذكرتك لأقوى المباريات الآن</h1>
+      <p id="heroSubtitleText">اختر المباراة والدرجة المناسبة واحصل على تذكرتك الإلكترونية فوراً.</p>
+    </section>
+
+    <div class="controls-bar">
+      <input type="text" id="searchInput" class="input" oninput="renderMatches()" />
+      <select id="leagueFilter" class="select" onchange="renderMatches()">
+        <option value="all">كل البطولات</option>
+      </select>
+      <select id="availabilityFilter" class="select" onchange="renderMatches()">
+        <option value="all">كل المباريات</option>
+        <option value="available">متاح للحجز</option>
+      </select>
+    </div>
+
+    <section class="matches-grid" id="matchesGrid"></section>
+  </main>
+
+  <section id="adminView" class="admin-section container">
+    <div class="admin-header">
+      <div>
+        <h2>لوحة تحكم المشرف الكاملة</h2>
+        <p style="color: var(--muted); font-size: 0.9rem;">تحكم كامل في الألوان، النصوص، المباريات، الدرجات، الحجوزات، وقاعدة البيانات السحابية</p>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="switchView('store')">العودة لصفحة الجمهور</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="tab-btn active" data-tab="matchesTab" onclick="switchAdminTab('matchesTab')">المباريات والدرجات</button>
+      <button class="tab-btn" data-tab="colorsTab" onclick="switchAdminTab('colorsTab')">الألوان والمظهر</button>
+      <button class="tab-btn" data-tab="textsTab" onclick="switchAdminTab('textsTab')">نصوص الموقع</button>
+      <button class="tab-btn" data-tab="bookingsTab" onclick="switchAdminTab('bookingsTab')">الحجوزات</button>
+      <button class="tab-btn" data-tab="linksTab" onclick="switchAdminTab('linksTab')">السحابة والروابط والحماية</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي المبيعات</div>
+        <div class="stat-value" id="statRevenue">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">التذاكر المباعة</div>
+        <div class="stat-value" id="statSoldTickets">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">عدد الحجوزات</div>
+        <div class="stat-value" id="statBookingsCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">المباريات النشطة</div>
+        <div class="stat-value" id="statActiveMatches">0</div>
+      </div>
+    </div>
+
+    <div id="matchesTab" class="tab-panel active">
+      <div class="panel">
+        <h3 id="matchFormTitle">إضافة مباراة جديدة بدرجات مرنة</h3>
+        <form id="matchForm" onsubmit="saveMatch(event)">
+          <input type="hidden" id="editMatchId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الفريق الأول</label>
+              <input type="text" id="teamA" class="input" required placeholder="مثال: الأهلي" />
+            </div>
+            <div class="form-group">
+              <label>الفريق الثاني</label>
+              <input type="text" id="teamB" class="input" required placeholder="مثال: الزمالك" />
+            </div>
+            <div class="form-group">
+              <label>البطولة</label>
+              <input type="text" id="league" class="input" required placeholder="مثال: الدوري المصري" />
+            </div>
+            <div class="form-group">
+              <label>الملعب</label>
+              <input type="text" id="stadium" class="input" required placeholder="مثال: استاد القاهرة الدولي" />
+            </div>
+            <div class="form-group">
+              <label>التاريخ والوقت</label>
+              <input type="datetime-local" id="matchDate" class="input" required />
+            </div>
+            <div class="form-group">
+              <label>حالة البيع</label>
+              <select id="matchStatus" class="select">
+                <option value="open">مفتوح للحجز</option>
+                <option value="closed">مغلق مؤقتاً</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="dynamic-tiers-box">
+            <div class="dynamic-tiers-header">
+              <div>
+                <strong>درجات / فئات التذاكر لهذه المباراة</strong>
+                <div style="font-size: 0.82rem; color: var(--muted);">أضف أو عدّل أو احذف أي درجة بالاسم والسعر والكمية التي تناسبك</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addTierRow()">+ إضافة درجة جديدة</button>
+            </div>
+            <div id="tierBuilderList"></div>
+          </div>
+
+          <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary" id="saveMatchBtn">حفظ المباراة</button>
+            <button type="button" class="btn btn-outline" onclick="resetMatchForm()">تفريغ النموذج</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>قائمة المباريات الحالية</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المباراة</th>
+                <th>البطولة</th>
+                <th>الموعد</th>
+                <th>الدرجات والأسعار والمتاح</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="adminMatchesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="colorsTab" class="tab-panel">
+      <div class="panel">
+        <h3>تخصيص ألوان الخلفيات والنصوص والعناصر</h3>
+        <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 12px;">قوالب جاهزة للتجربة السريعة:</p>
+        <div class="presets-row">
+          <button type="button" class="btn btn-outline btn-sm" onclick="applyThemePreset('darkEmerald')">داكن زمردي (افتراضي)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="applyThemePreset('royalBlue')">أزرق ملكي رياضي</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="applyThemePreset('crimsonNight')">عنابي وليلي</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="applyThemePreset('lightClean')">فاتح ناصع</button>
+        </div>
+
+        <form id="colorsForm" onsubmit="saveColors(event)">
+          <div class="form-grid" id="colorPickersGrid"></div>
+          <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">حفظ الألوان</button>
+            <button type="button" class="btn btn-outline" onclick="applyThemePreset('darkEmerald')">استعادة الألوان الافتراضية</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="textsTab" class="tab-panel">
+      <div class="panel">
+        <h3>تعديل جميع النصوص الظاهرة في الموقع</h3>
+        <form id="textsForm" onsubmit="saveTexts(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الموقع</label>
+              <input type="text" id="txtBrandName" class="input" required />
+            </div>
+            <div class="form-group">
+              <label>رمز العملة</label>
+              <input type="text" id="txtCurrency" class="input" required />
+            </div>
+            <div class="form-group">
+              <label>العنوان الرئيسي</label>
+              <input type="text" id="txtHeroTitle" class="input" required />
+            </div>
+            <div class="form-group">
+              <label>الوصف المختصر</label>
+              <input type="text" id="txtHeroSubtitle" class="input" required />
+            </div>
+            <div class="form-group">
+              <label>نص شريط الإعلان العلوي</label>
+              <input type="text" id="txtPromoBanner" class="input" />
+            </div>
+            <div class="form-group">
+              <label>إظهار شريط الإعلان</label>
+              <select id="txtShowBanner" class="select">
+                <option value="true">ظاهر</option>
+                <option value="false">مخفي</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>نص خانة البحث</label>
+              <input type="text" id="txtSearchPlaceholder" class="input" required />
+            </div>
+            <div class="form-group">
+              <label>نص زر الحجز</label>
+              <input type="text" id="txtBookBtnText" class="input" required />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>نص الفوتر السفلي</label>
+              <input type="text" id="txtFooterText" class="input" required />
+            </div>
+          </div>
+          <div style="margin-top: 16px;">
+            <button type="submit" class="btn btn-primary">حفظ جميع النصوص</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="bookingsTab" class="tab-panel">
+      <div class="panel">
+        <h3>سجل حجوزات الجمهور</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>كود الحجز</th>
+                <th>المشجع</th>
+                <th>الجوال</th>
+                <th>المباراة</th>
+                <th>الدرجة</th>
+                <th>العدد</th>
+                <th>الإجمالي</th>
+                <th>الحالة</th>
+                <th>تحكم</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="linksTab" class="tab-panel">
+      <div class="panel">
+        <h3>قاعدة البيانات السحابية (Firebase Realtime Database)</h3>
+        <div class="notice-box">
+          لجعل التعديلات والحجوزات تظهر فورياً بينك وبين كل من يفتح الرابط من أي متصفح: أنشئ مشروعاً مجانياً على <strong>Firebase Console</strong> ثم فعّل <strong>Realtime Database</strong> وألصق إعدادات التطبيق (<code>firebaseConfig</code>) بالأسفل ثم اضغط <strong>ربط وحفظ السحابة</strong>.
+        </div>
+        <form id="cloudForm" onsubmit="saveCloudConfig(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>معرّف المساحة السحابية (Room / Site ID)</label>
+              <input type="text" id="cloudRoomId" class="input" required placeholder="مثال: my-matches-store" />
+            </div>
+            <div class="form-group">
+              <label>Database URL (رابط قاعدة البيانات)</label>
+              <input type="text" id="cloudDbUrl" class="input" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>إعدادات Firebase Config (يمكن لصق كائن JSON أو نص firebaseConfig كاملاً)</label>
+              <textarea id="cloudConfigJson" rows="5" class="input" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...-default-rtdb.firebaseio.com","projectId":"..."}'></textarea>
+            </div>
+          </div>
+          <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">ربط وحفظ السحابة</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="disconnectCloud()">فصل السحابة (وضع محلي)</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>روابط المشاركة وحماية لوحة المشرف</h3>
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label>رابط الجمهور (للمشجعين لحجز التذاكر)</label>
+          <div class="link-box">
+            <input type="text" id="publicShareLink" class="input" readonly />
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyShareLink('publicShareLink')">نسخ</button>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label>رابط المشرف الخاص بك (يفتح لوحة التحكم)</label>
+          <div class="link-box">
+            <input type="text" id="adminShareLink" class="input" readonly />
+            <button type="button" class="btn btn-warning btn-sm" onclick="copyShareLink('adminShareLink')">نسخ</button>
+          </div>
+        </div>
+
+        <form id="securityForm" onsubmit="saveSecurity(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>حماية لوحة المشرف برمز PIN</label>
+              <select id="pinEnabled" class="select">
+                <option value="false">معطلة (دخول مباشر للمشرف)</option>
+                <option value="true">مفعلة (يطلب رمز PIN)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>رمز PIN الخاص بالمشرف</label>
+              <input type="text" id="adminPinInput" class="input" maxlength="10" placeholder="مثال: 1234" />
+            </div>
+          </div>
+          <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">حفظ إعدادات الحماية</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="resetAllData()">إعادة ضبط المصنع بالكامل</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>حجز تذكرة مباراة</h3>
+        <button class="close-btn" onclick="closeModal('bookingModal')">×</button>
+      </div>
+      <div id="bookingMatchSummary" style="margin-bottom: 12px; color: var(--muted); font-size: 0.92rem;"></div>
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <input type="hidden" id="bookingMatchId" />
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>الاسم الكامل</label>
+          <input type="text" id="buyerName" class="input" required placeholder="اكتب اسمك الثلاثي" />
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>رقم الموبايل</label>
+          <input type="tel" id="buyerPhone" class="input" required placeholder="01xxxxxxxxx" />
+        </div>
+        <div class="form-grid" style="margin-bottom: 12px;">
+          <div class="form-group">
+            <label>اختر الدرجة</label>
+            <select id="bookingTierSelect" class="select" onchange="updateBookingTotal()"></select>
+          </div>
+          <div class="form-group">
+            <label>عدد التذاكر</label>
+            <input type="number" id="bookingQty" class="input" min="1" max="10" value="1" oninput="updateBookingTotal()" />
+          </div>
+        </div>
+        <div style="background: var(--bg); padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+          <span>الإجمالي المطلوب:</span>
+          <strong id="bookingTotalPrice" style="color: var(--primary); font-size: 1.15rem;">0</strong>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">تأكيد وإصدار التذكرة</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="ticketModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>التذكرة الإلكترونية</h3>
+        <button class="close-btn" onclick="closeModal('ticketModal')">×</button>
+      </div>
+      <div id="printableTicket"></div>
+      <div style="margin-top: 14px; display: flex; gap: 8px; justify-content: flex-end;">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">طباعة / حفظ PDF</button>
+        <button class="btn btn-primary btn-sm" onclick="closeModal('ticketModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="myTicketsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>تذاكري المحجوزة</h3>
+        <button class="close-btn" onclick="closeModal('myTicketsModal')">×</button>
+      </div>
+      <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+        <input type="tel" id="lookupPhoneInput" class="input" placeholder="أدخل رقم الموبايل للبحث عن تذاكرك" />
+        <button class="btn btn-primary btn-sm" onclick="lookupMyTickets()">بحث</button>
+      </div>
+      <div id="myTicketsResults"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-head">
+        <h3>دخول لوحة المشرف</h3>
+        <button class="close-btn" onclick="closeModal('pinModal')">×</button>
+      </div>
+      <form onsubmit="verifyAdminPin(event)">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label>أدخل رمز PIN الخاص بالمشرف</label>
+          <input type="password" id="pinVerifyInput" class="input" required placeholder="الرمز الافتراضي: 1234" />
+        </div>
+        <button type="submit" class="btn btn-warning" style="width: 100%;">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer>
+    <div class="container" id="footerText"></div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    const STORAGE_KEY = 'tix_sport_cloud_v1';
+    const CLOUD_CFG_KEY = 'tix_sport_firebase_cfg_v1';
+
+    const THEME_PRESETS = {
+      darkEmerald: {
+        bg: '#0b1120',
+        surface: '#111827',
+        surface2: '#1f2937',
+        headerBg: '#0b1120',
+        primary: '#10b981',
+        primaryHover: '#059669',
+        accent: '#f59e0b',
+        danger: '#ef4444',
+        text: '#f9fafb',
+        muted: '#9ca3af',
+        bannerBg: '#047857',
+        bannerText: '#ecfdf5',
+        border: '#283548'
+      },
+      royalBlue: {
+        bg: '#091326',
+        surface: '#10203d',
+        surface2: '#182f59',
+        headerBg: '#091326',
+        primary: '#3b82f6',
+        primaryHover: '#2563eb',
+        accent: '#fbbf24',
+        danger: '#ef4444',
+        text: '#f8fafc',
+        muted: '#94a3b8',
+        bannerBg: '#1d4ed8',
+        bannerText: '#eff6ff',
+        border: '#243b6b'
+      },
+      crimsonNight: {
+        bg: '#160b10',
+        surface: '#24121a',
+        surface2: '#361a26',
+        headerBg: '#160b10',
+        primary: '#e11d48',
+        primaryHover: '#be123c',
+        accent: '#f59e0b',
+        danger: '#dc2626',
+        text: '#fff1f2',
+        muted: '#bfa0ad',
+        bannerBg: '#9f1239',
+        bannerText: '#ffe4e6',
+        border: '#472232'
+      },
+      lightClean: {
+        bg: '#f3f4f6',
+        surface: '#ffffff',
+        surface2: '#e5e7eb',
+        headerBg: '#ffffff',
+        primary: '#059669',
+        primaryHover: '#047857',
+        accent: '#d97706',
+        danger: '#dc2626',
+        text: '#111827',
+        muted: '#4b5563',
+        bannerBg: '#065f46',
+        bannerText: '#ecfdf5',
+        border: '#d1d5db'
+      }
+    };
+
+    const COLOR_LABELS = [
+      { key: 'bg', label: 'لون خلفية الصفحة' },
+      { key: 'surface', label: 'لون البطاقات واللوحات' },
+      { key: 'surface2', label: 'لون العناصر الثانوية' },
+      { key: 'headerBg', label: 'لون الشريط العلوي' },
+      { key: 'primary', label: 'اللون الأساسي والأزرار' },
+      { key: 'primaryHover', label: 'لون الأزرار عند المرور' },
+      { key: 'accent', label: 'لون التمييز (VS / تنبيه)' },
+      { key: 'text', label: 'لون الكلام الأساسي' },
+      { key: 'muted', label: 'لون الكلام الفرعي' },
+      { key: 'bannerBg', label: 'لون خلفية شريط الإعلان' },
+      { key: 'bannerText', label: 'لون نص شريط الإعلان' },
+      { key: 'border', label: 'لون الحدود والفواصل' }
+    ];
+
+    function defaultState() {
+      return {
+        colors: { ...THEME_PRESETS.darkEmerald },
+        texts: {
+          brandName: 'تذكرتي سبورت',
+          currency: 'ج.م',
+          heroTitle: 'احجز تذكرتك لأقوى المباريات الآن',
+          heroSubtitle: 'اختر المباراة والدرجة المناسبة واحصل على تذكرتك الإلكترونية فوراً.',
+          promoBanner: '🎉 الحجز متاح الآن لأقوى مباريات الأسبوع — احجز مقعدك قبل نفاد التذاكر',
+          showBanner: true,
+          searchPlaceholder: 'ابحث بفريق أو بطولة أو ملعب...',
+          bookBtnText: 'احجز الآن',
+          footerText: 'جميع الحقوق محفوظة © تذكرتي سبورت — منصة حجز تذاكر المباريات'
+        },
+        security: {
+          pinEnabled: false,
+          pin: '1234',
+          unlocked: false
+        },
+        matches: [
+          {
+            id: 'm-1',
+            teamA: 'الأهلي',
+            teamB: 'الزمالك',
+            league: 'الدوري المصري الممتاز',
+            stadium: 'استاد القاهرة الدولي',
+            date: '2026-12-28T20:00',
+            status: 'open',
+            tiers: [
+              { id: 't-101', name: 'الدرجة الثالثة', price: 100, available: 120 },
+              { id: 't-102', name: 'الدرجة الأولى', price: 300, available: 60 },
+              { id: 't-103', name: 'المقصورة الرئيسية', price: 1000, available: 20 }
+            ]
+          },
+          {
+            id: 'm-2',
+            teamA: 'ريال مدريد',
+            teamB: 'برشلونة',
+            league: 'الدوري الإسباني',
+            stadium: 'سانتياغو برنابيو',
+            date: '2027-01-05T22:00',
+            status: 'open',
+            tiers: [
+              { id: 't-201', name: 'مدرج عام', price: 450, available: 90 },
+              { id: 't-202', name: 'VIP', price: 1800, available: 25 }
+            ]
+          },
+          {
+            id: 'm-3',
+            teamA: 'مصر',
+            teamB: 'المغرب',
+            league: 'بطولة دولية ودية',
+            stadium: 'استاد برج العرب',
+            date: '2027-01-12T19:00',
+            status: 'open',
+            tiers: [
+              { id: 't-301', name: 'الدرجة الموحدة', price: 150, available: 150 },
+              { id: 't-302', name: 'الدرجة الممتازة', price: 500, available: 45 }
+            ]
+          }
+        ],
+        bookings: []
+      };
+    }
+
+    function loadCloudSettings() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (!raw) return { roomId: 'matches-store-main', dbUrl: '', configText: '' };
+        const p = JSON.parse(raw);
+        return {
+          roomId: p.roomId || 'matches-store-main',
+          dbUrl: p.dbUrl || '',
+          configText: p.configText || ''
+        };
+      } catch {
+        return { roomId: 'matches-store-main', dbUrl: '', configText: '' };
+      }
+    }
+
+    function parseFirebaseConfig(text, overrideDbUrl) {
+      if (!text || !text.trim()) return null;
+      let obj = null;
+      const trimmed = text.trim();
+      try {
+        obj = JSON.parse(trimmed);
+      } catch {
+        const jsonMatch = trimmed.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          const normalized = jsonMatch[0]
+            .replace(/([{,]\s*)([A-Za-z0-9_]+)\s*:/g, '$1"$2":')
+            .replace(/'/g, '"')
+            .replace(/,\s*}/g, '}');
+          obj = JSON.parse(normalized);
+        }
+      }
+      if (!obj || typeof obj !== 'object') return null;
+      if (overrideDbUrl && overrideDbUrl.trim()) {
+        obj.databaseURL = overrideDbUrl.trim();
+      }
+      return obj;
+    }
+
+    let cloudSettings = loadCloudSettings();
+    let dbRef = null;
+    let isCloudConnected = false;
+    let suppressNextCloudPush = false;
+    let state = loadLocalState();
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        return {
+          ...base,
+          ...parsed,
+          colors: { ...base.colors, ...(parsed.colors || {}) },
+          texts: { ...base.texts, ...(parsed.texts || {}) },
+          security: { ...base.security, ...(parsed.security || {}) },
+          matches: Array.isArray(parsed.matches) ? parsed.matches : base.matches,
+          bookings: Array.isArray(parsed.bookings) ? parsed.bookings : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function updateSyncIndicator(connected, label) {
+      isCloudConnected = connected;
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncStatusText');
+      if (dot) dot.classList.toggle('online', connected);
+      if (txt) {
+        txt.textContent = label || (connected
+          ? `متصل بقاعدة البيانات السحابية (${cloudSettings.roomId}) — التعديلات والحجوزات متزامنة للجميع`
+          : 'الوضع المحلي الاحتياطي (أدخل بيانات Firebase السحابية لمزامنة كل المتصفحات)');
+      }
+    }
+
+    async function connectCloudDatabase() {
+      const parsedCfg = parseFirebaseConfig(cloudSettings.configText, cloudSettings.dbUrl);
+      if (!parsedCfg || (!parsedCfg.databaseURL && !parsedCfg.projectId)) {
+        dbRef = null;
+        updateSyncIndicator(false);
+        return;
+      }
+
+      if (!parsedCfg.databaseURL && parsedCfg.projectId) {
+        parsedCfg.databaseURL = `https://${parsedCfg.projectId}-default-rtdb.firebaseio.com`;
+      }
+
+      try {
+        for (const app of getApps()) {
+          await deleteApp(app);
+        }
+        const app = initializeApp(parsedCfg);
+        const db = getDatabase(app, parsedCfg.databaseURL);
+        const safeRoom = (cloudSettings.roomId || 'matches-store-main').replace(/[.#$[\]]/g, '_');
+        dbRef = ref(db, `ticketStores/${safeRoom}`);
+        updateSyncIndicator(true);
+
+        onValue(dbRef, (snapshot) => {
+          const val = snapshot.val();
+          if (!val) {
+            set(dbRef, serializeForCloud(state)).catch(() => {});
+            return;
+          }
+          const base = defaultState();
+          suppressNextCloudPush = true;
+          state = {
+            ...base,
+            ...val,
+            colors: { ...base.colors, ...(val.colors || {}) },
+            texts: { ...base.texts, ...(val.texts || {}) },
+            security: {
+              ...base.security,
+              ...(val.security || {}),
+              unlocked: state.security.unlocked
+            },
+            matches: Array.isArray(val.matches) ? val.matches : (val.matches ? Object.values(val.matches) : base.matches),
+            bookings: Array.isArray(val.bookings) ? val.bookings : (val.bookings ? Object.values(val.bookings) : [])
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderMatches();
+          if (document.getElementById('adminView').classList.contains('active')) {
+            renderAdminStatsAndTables();
+          }
+          setTimeout(() => { suppressNextCloudPush = false; }, 120);
+        }, () => {
+          updateSyncIndicator(false, 'تعذر الاتصال بالسحابة — تأكد من قواعد القراءة والكتابة في Firebase');
+        });
+      } catch {
+        dbRef = null;
+        updateSyncIndicator(false, 'خطأ في إعدادات Firebase — تحقق من البيانات المدخلة');
+      }
+    }
+
+    function serializeForCloud(st) {
+      return {
+        colors: st.colors,
+        texts: st.texts,
+        security: {
+          pinEnabled: Boolean(st.security.pinEnabled),
+          pin: String(st.security.pin || '1234')
+        },
+        matches: st.matches,
+        bookings: st.bookings,
+        updatedAt: Date.now()
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (dbRef && !suppressNextCloudPush) {
+        set(dbRef, serializeForCloud(state)).catch(() => {
+          showToast('تم الحفظ محلياً؛ تحقق من صلاحيات قاعدة البيانات السحابية');
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function applyTheme() {
+      const c = state.colors;
+      const root = document.documentElement.style;
+      root.setProperty('--bg', c.bg);
+      root.setProperty('--surface', c.surface);
+      root.setProperty('--surface-2', c.surface2);
+      root.setProperty('--header-bg', c.headerBg);
+      root.setProperty('--primary', c.primary);
+      root.setProperty('--primary-hover', c.primaryHover);
+      root.setProperty('--accent', c.accent);
+      root.setProperty('--text', c.text);
+      root.setProperty('--muted', c.muted);
+      root.setProperty('--banner-bg', c.bannerBg);
+      root.setProperty('--banner-text', c.bannerText);
+      root.setProperty('--border', c.border);
+    }
+
+    function applyTexts() {
+      const t = state.texts;
+      document.title = `${t.brandName} — حجز تذاكر المباريات`;
+      document.getElementById('brandNameText').textContent = t.brandName;
+      document.getElementById('heroTitleText').textContent = t.heroTitle;
+      document.getElementById('heroSubtitleText').textContent = t.heroSubtitle;
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('footerText').textContent = t.footerText;
+
+      const banner = document.getElementById('promoBanner');
+      if (t.showBanner && t.promoBanner.trim()) {
+        banner.style.display = 'block';
+        banner.textContent = t.promoBanner;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function formatDate(dtStr) {
+      if (!dtStr) return 'غير محدد';
+      const d = new Date(dtStr);
+      if (isNaN(d.getTime())) return dtStr;
+      return d.toLocaleString('ar-EG', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function renderLeagueFilter() {
+      const select = document.getElementById('leagueFilter');
+      const current = select.value;
+      const leagues = [...new Set(state.matches.map(m => m.league).filter(Boolean))];
+      select.innerHTML = `<option value="all">كل البطولات</option>` +
+        leagues.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+      if (leagues.includes(current)) select.value = current;
+    }
+
+    window.renderMatches = function renderMatches() {
+      applyTheme();
+      applyTexts();
+      renderLeagueFilter();
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const leagueVal = document.getElementById('leagueFilter').value;
+      const availVal = document.getElementById('availabilityFilter').value;
+      const grid = document.getElementById('matchesGrid');
+
+      const filtered = state.matches.filter(m => {
+        const totalAvail = (m.tiers || []).reduce((acc, t) => acc + Number(t.available || 0), 0);
+        const matchesQuery = !q ||
+          `${m.teamA} ${m.teamB} ${m.league} ${m.stadium}`.toLowerCase().includes(q);
+        const matchesLeague = leagueVal === 'all' || m.league === leagueVal;
+        const matchesAvail = availVal === 'all' || (m.status === 'open' && totalAvail > 0);
+        return matchesQuery && matchesLeague && matchesAvail;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column: 1 / -1; text-align: center; color: var(--muted);">لا توجد مباريات مطابقة للبحث حالياً.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => {
+        const totalAvail = (m.tiers || []).reduce((acc, t) => acc + Number(t.available || 0), 0);
+        const isOpen = m.status === 'open' && totalAvail > 0;
+        const tiersHtml = (m.tiers || []).map(t =>
+          `<span class="tier-chip">${escapeHtml(t.name)}: <strong>${Number(t.price)} ${escapeHtml(state.texts.currency)}</strong> (${Number(t.available)} متاح)</span>`
+        ).join('');
+
+        return `
+          <article class="match-card">
+            <div>
+              <div class="match-top" style="margin-bottom: 12px;">
+                <span class="league-tag">${escapeHtml(m.league)}</span>
+                <span class="status-pill ${isOpen ? 'status-open' : 'status-closed'}">
+                  ${isOpen ? 'متاح للحجز' : 'غير متاح'}
+                </span>
+              </div>
+
+              <div class="teams-box" style="margin-bottom: 12px;">
+                <div class="team-name">${escapeHtml(m.teamA)}</div>
+                <div class="vs-badge">VS</div>
+                <div class="team-name">${escapeHtml(m.teamB)}</div>
+              </div>
+
+              <div class="match-meta" style="margin-bottom: 12px;">
+                <div>🏟️ الملعب: ${escapeHtml(m.stadium)}</div>
+                <div>🗓️ الموعد: ${escapeHtml(formatDate(m.date))}</div>
+              </div>
+
+              <div class="tiers-preview">${tiersHtml || '<span style="color: var(--muted); font-size: 0.85rem;">لا توجد درجات محددة</span>'}</div>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%;" ${!isOpen ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''} onclick="openBookingModal('${m.id}')">
+              ${isOpen ? escapeHtml(state.texts.bookBtnText) : 'نفدت التذاكر / مغلق'}
+            </button>
+          </article>
+        `;
+      }).join('');
+    };
+
+    window.openBookingModal = function openBookingModal(matchId) {
+      const match = state.matches.find(m => m.id === matchId);
+      if (!match) return;
+      const availableTiers = (match.tiers || []).filter(t => Number(t.available) > 0);
+      if (!availableTiers.length) {
+        showToast('لا توجد تذاكر متاحة لهذه المباراة حالياً');
+        return;
+      }
+
+      document.getElementById('bookingMatchId').value = match.id;
+      document.getElementById('bookingMatchSummary').textContent =
+        `${match.teamA} × ${match.teamB} — ${match.league} (${formatDate(match.date)})`;
+      document.getElementById('bookingQty').value = 1;
+
+      const select = document.getElementById('bookingTierSelect');
+      select.innerHTML = availableTiers.map(t =>
+        `<option value="${t.id}">${escapeHtml(t.name)} — ${Number(t.price)} ${escapeHtml(state.texts.currency)} (متاح: ${Number(t.available)})</option>`
+      ).join('');
+
+      updateBookingTotal();
+      document.getElementById('bookingModal').classList.add('open');
+    };
+
+    window.updateBookingTotal = function updateBookingTotal() {
+      const matchId = document.getElementById('bookingMatchId').value;
+      const tierId = document.getElementById('bookingTierSelect').value;
+      const qty = Math.max(1, parseInt(document.getElementById('bookingQty').value || '1', 10));
+      const match = state.matches.find(m => m.id === matchId);
+      const tier = match?.tiers.find(t => t.id === tierId);
+      const total = tier ? Number(tier.price) * qty : 0;
+      document.getElementById('bookingTotalPrice').textContent = `${total} ${state.texts.currency}`;
+    };
+
+    window.submitBooking = function submitBooking(e) {
+      e.preventDefault();
+      const matchId = document.getElementById('bookingMatchId').value;
+      const tierId = document.getElementById('bookingTierSelect').value;
+      const buyerName = document.getElementById('buyerName').value.trim();
+      const buyerPhone = document.getElementById('buyerPhone').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('bookingQty').value || '1', 10));
+
+      const match = state.matches.find(m => m.id === matchId);
+      const tier = match?.tiers.find(t => t.id === tierId);
+      if (!match || !tier) return;
+
+      if (qty > Number(tier.available)) {
+        showToast(`الحد الأقصى المتاح في هذه الدرجة هو ${tier.available} تذكرة`);
+        return;
+      }
+
+      tier.available = Number(tier.available) - qty;
+      const booking = {
+        id: 'TIX-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        matchId: match.id,
+        matchTitle: `${match.teamA} × ${match.teamB}`,
+        league: match.league,
+        stadium: match.stadium,
+        matchDate: match.date,
+        tierId: tier.id,
+        tierName: tier.name,
+        unitPrice: Number(tier.price),
+        qty,
+        total: Number(tier.price) * qty,
+        buyerName,
+        buyerPhone,
+        status: 'confirmed',
+        createdAt: new Date().toISOString()
+      };
+
+      state.bookings.unshift(booking);
+      saveState();
+      closeModal('bookingModal');
+      document.getElementById('bookingForm').reset();
+      renderMatches();
+      renderAdminStatsAndTables();
+      showTicketModal(booking);
+      showToast('تم إصدار تذكرتك بنجاح!');
+    };
+
+    window.showTicketModal = function showTicketModal(booking) {
+      document.getElementById('printableTicket').innerHTML = `
+        <div class="ticket-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong>${escapeHtml(state.texts.brandName)}</strong>
+            <span class="status-pill ${booking.status === 'cancelled' ? 'status-closed' : 'status-open'}">
+              ${booking.status === 'cancelled' ? 'ملغاة' : 'مؤكدة'}
+            </span>
+          </div>
+          <div class="ticket-code">كود التذكرة: ${escapeHtml(booking.id)}</div>
+          <h4 style="font-size: 1.15rem; margin-bottom: 8px;">${escapeHtml(booking.matchTitle)}</h4>
+          <div style="font-size: 0.9rem; color: var(--muted); display: grid; gap: 4px;">
+            <div>🏟️ الملعب: <strong style="color:var(--text)">${escapeHtml(booking.stadium)}</strong></div>
+            <div>🗓️ الموعد: <strong style="color:var(--text)">${escapeHtml(formatDate(booking.matchDate))}</strong></div>
+            <div>🎟️ الدرجة: <strong style="color:var(--text)">${escapeHtml(booking.tierName)}</strong> — العدد: <strong style="color:var(--text)">${booking.qty}</strong></div>
+            <div>👤 المشجع: <strong style="color:var(--text)">${escapeHtml(booking.buyerName)}</strong> (${escapeHtml(booking.buyerPhone)})</div>
+            <div>💰 الإجمالي: <strong style="color:var(--primary)">${booking.total} ${escapeHtml(state.texts.currency)}</strong></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('ticketModal').classList.add('open');
+    };
+
+    window.openMyTicketsModal = function openMyTicketsModal() {
+      document.getElementById('myTicketsResults').innerHTML = '';
+      document.getElementById('myTicketsModal').classList.add('open');
+    };
+
+    window.lookupMyTickets = function lookupMyTickets() {
+      const phone = document.getElementById('lookupPhoneInput').value.trim();
+      const box = document.getElementById('myTicketsResults');
+      if (!phone) {
+        box.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">اكتب رقم الموبايل أولاً.</p>`;
+        return;
+      }
+      const list = state.bookings.filter(b => b.buyerPhone.trim() === phone);
+      if (!list.length) {
+        box.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">لم يتم العثور على تذاكر مسجلة بهذا الرقم.</p>`;
+        return;
+      }
+      box.innerHTML = list.map(b => `
+        <div class="panel" style="padding: 12px; margin-bottom: 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>${escapeHtml(b.matchTitle)}</strong>
+            <span style="color:var(--primary); font-weight:700;">${escapeHtml(b.id)}</span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--muted); margin: 6px 0;">
+            ${escapeHtml(b.tierName)} × ${b.qty} — ${b.total} ${escapeHtml(state.texts.currency)}
+          </div>
+          <button class="btn btn-outline btn-sm" onclick='showTicketModal(${JSON.stringify(b).replace(/'/g, "&#39;")})'>عرض التذكرة</button>
+        </div>
+      `).join('');
+    };
+
+    window.switchView = function switchView(view) {
+      if (view === 'admin') {
+        if (state.security.pinEnabled && !state.security.unlocked) {
+          document.getElementById('pinVerifyInput').value = '';
+          document.getElementById('pinModal').classList.add('open');
+          return;
+        }
+        window.location.hash = 'admin';
+        document.getElementById('storeView').style.display = 'none';
+        document.getElementById('adminView').classList.add('active');
+        populateAdminForms();
+        renderAdminStatsAndTables();
+      } else {
+        if (window.location.hash === '#admin') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        document.getElementById('adminView').classList.remove('active');
+        document.getElementById('storeView').style.display = 'block';
+        renderMatches();
+      }
+    };
+
+    window.verifyAdminPin = function verifyAdminPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('pinVerifyInput').value.trim();
+      if (entered === String(state.security.pin || '1234')) {
+        state.security.unlocked = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        closeModal('pinModal');
+        switchView('admin');
+        showToast('تم فتح لوحة المشرف');
+      } else {
+        showToast('رمز PIN غير صحيح');
+      }
+    };
+
+    window.switchAdminTab = function switchAdminTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      if (tabId === 'linksTab') updateShareLinksDisplay();
+    };
+
+    window.addTierRow = function addTierRow(tier = { id: '', name: '', price: 100, available: 50 }) {
+      const container = document.getElementById('tierBuilderList');
+      const row = document.createElement('div');
+      row.className = 'tier-builder-row';
+      row.dataset.tierId = tier.id || ('tier-' + Math.random().toString(36).substring(2, 7));
+      row.innerHTML = `
+        <input type="text" class="input tier-name" placeholder="اسم الدرجة (مثال: درجة أولى / VIP / مدرج شمالي)" value="${escapeHtml(tier.name)}" required />
+        <input type="number" class="input tier-price" min="0" step="1" placeholder="السعر" value="${Number(tier.price)}" required />
+        <input type="number" class="input tier-avail" min="0" step="1" placeholder="الكمية المتاحة" value="${Number(tier.available)}" required />
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeTierRow(this)">حذف</button>
+      `;
+      container.appendChild(row);
+    };
+
+    window.removeTierRow = function removeTierRow(btn) {
+      const container = document.getElementById('tierBuilderList');
+      if (container.children.length <= 1) {
+        showToast('يجب وجود درجة واحدة على الأقل للمباراة');
+        return;
+      }
+      btn.parentElement.remove();
+    };
+
+    window.resetMatchForm = function resetMatchForm() {
+      document.getElementById('editMatchId').value = '';
+      document.getElementById('matchFormTitle').textContent = 'إضافة مباراة جديدة بدرجات مرنة';
+      document.getElementById('saveMatchBtn').textContent = 'حفظ المباراة';
+      document.getElementById('matchForm').reset();
+      document.getElementById('tierBuilderList').innerHTML = '';
+      addTierRow({ name: 'درجة عامة', price: 150, available: 100 });
+    };
+
+    window.saveMatch = function saveMatch(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editMatchId').value;
+      const tierRows = [...document.querySelectorAll('#tierBuilderList .tier-builder-row')];
+      const tiers = tierRows.map(row => ({
+        id: row.dataset.tierId,
+        name: row.querySelector('.tier-name').value.trim(),
+        price: Math.max(0, Number(row.querySelector('.tier-price').value || 0)),
+        available: Math.max(0, parseInt(row.querySelector('.tier-avail').value || '0', 10))
+      })).filter(t => t.name);
+
+      if (!tiers.length) {
+        showToast('أضف درجة واحدة على الأقل');
+        return;
+      }
+
+      const payload = {
+        id: editId || ('m-' + Date.now()),
+        teamA: document.getElementById('teamA').value.trim(),
+        teamB: document.getElementById('teamB').value.trim(),
+        league: document.getElementById('league').value.trim(),
+        stadium: document.getElementById('stadium').value.trim(),
+        date: document.getElementById('matchDate').value,
+        status: document.getElementById('matchStatus').value,
+        tiers
+      };
+
+      if (editId) {
+        const idx = state.matches.findIndex(m => m.id === editId);
+        if (idx !== -1) state.matches[idx] = payload;
+        showToast('تم تحديث المباراة ودرجاتها');
+      } else {
+        state.matches.unshift(payload);
+        showToast('تمت إضافة المباراة بنجاح');
+      }
+
+      saveState();
+      resetMatchForm();
+      renderMatches();
+      renderAdminStatsAndTables();
+    };
+
+    window.editMatch = function editMatch(matchId) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      document.getElementById('editMatchId').value = m.id;
+      document.getElementById('matchFormTitle').textContent = `تعديل المباراة: ${m.teamA} × ${m.teamB}`;
+      document.getElementById('saveMatchBtn').textContent = 'تحديث المباراة';
+      document.getElementById('teamA').value = m.teamA;
+      document.getElementById('teamB').value = m.teamB;
+      document.getElementById('league').value = m.league;
+      document.getElementById('stadium').value = m.stadium;
+      document.getElementById('matchDate').value = m.date || '';
+      document.getElementById('matchStatus').value = m.status || 'open';
+
+      const container = document.getElementById('tierBuilderList');
+      container.innerHTML = '';
+      (m.tiers && m.tiers.length ? m.tiers : [{ name: 'درجة عامة', price: 150, available: 50 }])
+        .forEach(t => addTierRow(t));
+
+      switchAdminTab('matchesTab');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.toggleMatchStatus = function toggleMatchStatus(matchId) {
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m) return;
+      m.status = m.status === 'open' ? 'closed' : 'open';
+      saveState();
+      renderMatches();
+      renderAdminStatsAndTables();
+      showToast(m.status === 'open' ? 'تم فتح الحجز للمباراة' : 'تم إيقاف الحجز مؤقتاً');
+    };
+
+    window.deleteMatch = function deleteMatch(matchId) {
+      state.matches = state.matches.filter(m => m.id !== matchId);
+      saveState();
+      renderMatches();
+      renderAdminStatsAndTables();
+      showToast('تم حذف المباراة');
+    };
+
+    function populateAdminForms() {
+      const grid = document.getElementById('colorPickersGrid');
+      grid.innerHTML = COLOR_LABELS.map(item => {
+        const val = state.colors[item.key] || '#000000';
+        return `
+          <div class="form-group">
+            <label>${item.label}</label>
+            <div class="color-row">
+              <input type="color" data-color-key="${item.key}" value="${val}" oninput="previewSingleColor(this)" />
+              <span class="color-hex" id="hex-${item.key}">${val}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const t = state.texts;
+      document.getElementById('txtBrandName').value = t.brandName;
+      document.getElementById('txtCurrency').value = t.currency;
+      document.getElementById('txtHeroTitle').value = t.heroTitle;
+      document.getElementById('txtHeroSubtitle').value = t.heroSubtitle;
+      document.getElementById('txtPromoBanner').value = t.promoBanner;
+      document.getElementById('txtShowBanner').value = String(t.showBanner);
+      document.getElementById('txtSearchPlaceholder').value = t.searchPlaceholder;
+      document.getElementById('txtBookBtnText').value = t.bookBtnText;
+      document.getElementById('txtFooterText').value = t.footerText;
+
+      document.getElementById('cloudRoomId').value = cloudSettings.roomId || 'matches-store-main';
+      document.getElementById('cloudDbUrl').value = cloudSettings.dbUrl || '';
+      document.getElementById('cloudConfigJson').value = cloudSettings.configText || '';
+
+      document.getElementById('pinEnabled').value = String(state.security.pinEnabled);
+      document.getElementById('adminPinInput').value = state.security.pin || '1234';
+      updateShareLinksDisplay();
+    }
+
+    window.previewSingleColor = function previewSingleColor(input) {
+      const key = input.dataset.colorKey;
+      state.colors[key] = input.value;
+      const hexEl = document.getElementById('hex-' + key);
+      if (hexEl) hexEl.textContent = input.value;
+      applyTheme();
+    };
+
+    window.applyThemePreset = function applyThemePreset(presetName) {
+      const preset = THEME_PRESETS[presetName];
+      if (!preset) return;
+      state.colors = { ...preset };
+      saveState();
+      applyTheme();
+      populateAdminForms();
+      showToast('تم تطبيق نظام الألوان');
+    };
+
+    window.saveColors = function saveColors(e) {
+      e.preventDefault();
+      document.querySelectorAll('#colorPickersGrid input[type="color"]').forEach(inp => {
+        state.colors[inp.dataset.colorKey] = inp.value;
+      });
+      saveState();
+      applyTheme();
+      showToast('تم حفظ ألوان الموقع');
+    };
+
+    window.saveTexts = function saveTexts(e) {
+      e.preventDefault();
+      state.texts = {
+        brandName: document.getElementById('txtBrandName').value.trim(),
+        currency: document.getElementById('txtCurrency').value.trim(),
+        heroTitle: document.getElementById('txtHeroTitle').value.trim(),
+        heroSubtitle: document.getElementById('txtHeroSubtitle').value.trim(),
+        promoBanner: document.getElementById('txtPromoBanner').value,
+        showBanner: document.getElementById('txtShowBanner').value === 'true',
+        searchPlaceholder: document.getElementById('txtSearchPlaceholder').value.trim(),
+        bookBtnText: document.getElementById('txtBookBtnText').value.trim(),
+        footerText: document.getElementById('txtFooterText').value.trim()
+      };
+      saveState();
+      renderMatches();
+      renderAdminStatsAndTables();
+      showToast('تم حفظ جميع نصوص الموقع');
+    };
+
+    window.saveCloudConfig = async function saveCloudConfig(e) {
+      e.preventDefault();
+      const roomId = document.getElementById('cloudRoomId').value.trim() || 'matches-store-main';
+      const dbUrl = document.getElementById('cloudDbUrl').value.trim();
+      const configText = document.getElementById('cloudConfigJson').value.trim();
+
+      const parsed = parseFirebaseConfig(configText, dbUrl);
+      if (!parsed) {
+        showToast('تعذر قراءة إعدادات Firebase؛ تأكد من لصق إعدادات صحيحة');
+        return;
+      }
+
+      cloudSettings = { roomId, dbUrl, configText };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudSettings));
+      await connectCloudDatabase();
+      if (dbRef) {
+        await set(dbRef, serializeForCloud(state));
+        showToast('تم ربط ومزامنة قاعدة البيانات السحابية بنجاح');
+      }
+    };
+
+    window.disconnectCloud = function disconnectCloud() {
+      cloudSettings = { roomId: 'matches-store-main', dbUrl: '', configText: '' };
+      localStorage.removeItem(CLOUD_CFG_KEY);
+      dbRef = null;
+      populateAdminForms();
+      updateSyncIndicator(false);
+      showToast('تم الفصل والعودة للوضع المحلي الاحتياطي');
+    };
+
+    function updateShareLinksDisplay() {
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      document.getElementById('publicShareLink').value = baseUrl;
+      document.getElementById('adminShareLink').value = `${baseUrl}#admin`;
+    }
+
+    window.copyShareLink = function copyShareLink(inputId) {
+      const inp = document.getElementById(inputId);
+      inp.select();
+      navigator.clipboard?.writeText(inp.value).catch(() => {});
+      showToast('تم نسخ الرابط');
+    };
+
+    window.saveSecurity = function saveSecurity(e) {
+      e.preventDefault();
+      state.security.pinEnabled = document.getElementById('pinEnabled').value === 'true';
+      state.security.pin = document.getElementById('adminPinInput').value.trim() || '1234';
+      state.security.unlocked = true;
+      saveState();
+      showToast('تم حفظ إعدادات حماية لوحة المشرف');
+    };
+
+    window.cancelBooking = function cancelBooking(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b || b.status === 'cancelled') return;
+      b.status = 'cancelled';
+      const match = state.matches.find(m => m.id === b.matchId);
+      const tier = match?.tiers.find(t => t.id === b.tierId);
+      if (tier) {
+        tier.available = Number(tier.available) + Number(b.qty);
+      }
+      saveState();
+      renderMatches();
+      renderAdminStatsAndTables();
+      showToast('تم إلغاء الحجز وإرجاع التذاكر للمخزون');
+    };
+
+    window.renderAdminStatsAndTables = function renderAdminStatsAndTables() {
+      const confirmed = state.bookings.filter(b => b.status !== 'cancelled');
+      const revenue = confirmed.reduce((s, b) => s + Number(b.total || 0), 0);
+      const soldTickets = confirmed.reduce((s, b) => s + Number(b.qty || 0), 0);
+      const activeMatches = state.matches.filter(m => m.status === 'open').length;
+
+      document.getElementById('statRevenue').textContent = `${revenue} ${state.texts.currency}`;
+      document.getElementById('statSoldTickets').textContent = soldTickets;
+      document.getElementById('statBookingsCount').textContent = state.bookings.length;
+      document.getElementById('statActiveMatches').textContent = activeMatches;
+
+      const mBody = document.getElementById('adminMatchesTableBody');
+      mBody.innerHTML = state.matches.map(m => {
+        const tiersStr = (m.tiers || []).map(t =>
+          `${escapeHtml(t.name)} (${Number(t.price)} ${escapeHtml(state.texts.currency)} / متاح ${Number(t.available)})`
+        ).join(' • ');
+        return `
+          <tr>
+            <td><strong>${escapeHtml(m.teamA)} × ${escapeHtml(m.teamB)}</strong><br><span style="color:var(--muted);font-size:0.8rem;">${escapeHtml(m.stadium)}</span></td>
+            <td>${escapeHtml(m.league)}</td>
+            <td>${escapeHtml(formatDate(m.date))}</td>
+            <td style="white-space: normal; max-width: 320px;">${tiersStr || '—'}</td>
+            <td><span class="status-pill ${m.status === 'open' ? 'status-open' : 'status-closed'}">${m.status === 'open' ? 'مفتوح' : 'مغلق'}</span></td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="editMatch('${m.id}')">تعديل</button>
+                <button class="btn btn-warning btn-sm" onclick="toggleMatchStatus('${m.id}')">${m.status === 'open' ? 'إغلاق' : 'فتح'}</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteMatch('${m.id}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const bBody = document.getElementById('bookingsTableBody');
+      if (!state.bookings.length) {
+        bBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">لا توجد حجوزات حتى الآن.</td></tr>`;
+      } else {
+        bBody.innerHTML = state.bookings.map(b => `
+          <tr>
+            <td><strong>${escapeHtml(b.id)}</strong></td>
+            <td>${escapeHtml(b.buyerName)}</td>
+            <td>${escapeHtml(b.buyerPhone)}</td>
+            <td>${escapeHtml(b.matchTitle)}</td>
+            <td>${escapeHtml(b.tierName)}</td>
+            <td>${b.qty}</td>
+            <td>${b.total} ${escapeHtml(state.texts.currency)}</td>
+            <td><span class="status-pill ${b.status === 'cancelled' ? 'status-closed' : 'status-open'}">${b.status === 'cancelled' ? 'ملغي' : 'مؤكد'}</span></td>
+            <td>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick='showTicketModal(${JSON.stringify(b).replace(/'/g, "&#39;")})'>التذكرة</button>
+                ${b.status !== 'cancelled' ? `<button class="btn btn-danger btn-sm" onclick="cancelBooking('${b.id}')">إلغاء</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+    };
+
+    window.resetAllData = function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      saveState();
+      resetMatchForm();
+      renderMatches();
+      populateAdminForms();
+      renderAdminStatsAndTables();
+      showToast('تمت إعادة ضبط المصنع بالكامل');
+    };
+
+    window.closeModal = function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#admin') switchView('admin');
+      else switchView('store');
+    });
+
+    resetMatchForm();
+    renderMatches();
+    connectCloudDatabase();
+    if (window.location.hash === '#admin') {
+      switchView('admin');
+    }
+  </script>
+</body>
+</html>
